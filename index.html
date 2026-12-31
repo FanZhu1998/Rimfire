@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rimfire</title>
+<meta name="description" content="A jet fighter game for your browser. Fly the F-22, F-35, J-20, J-35 or J-16 over the Grand Canyon, the Colorado mountains, the red rocks of Arizona and the Utah desert.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rimfire">
+<meta property="og:title" content="Rimfire">
+<meta property="og:description" content="A jet fighter game for your browser. Fly the F-22, F-35, J-20, J-35 or J-16 over the Grand Canyon, the Colorado mountains, the red rocks of Arizona and the Utah desert.">
+<meta property="og:url" content="https://fan-zhu.com/Rimfire/">
+<meta property="og:image" content="https://fan-zhu.com/Rimfire/docs/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A J-20 fighter flying low over water between red cliffs, the sun low ahead and a violet flame behind it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#17110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="ui/icon.svg" type="image/svg+xml">
+<link rel="icon" href="ui/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="ui/icon-180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="ui/fonts.css">
+<link rel="stylesheet" href="ui/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset=".40" stop-color="#ff8a3a"/><stop offset="1" stop-color="#d4350b"/></linearGradient><clipPath id="rimA"><polygon points="-2 -2 318 -2 318 31 302 31 296 38 270 38 262 46 233 44 226 33 197 33 190 41 158 39 152 29 134 29 128 37 93 37 86 45 57 43 50 34 26 34 20 41 -2 41"/></clipPath><clipPath id="rimB"><polygon points="-2.0 44.0 20.0 44.0 26.0 37.0 50.0 37.0 57.0 46.0 86.0 48.0 93.0 40.0 128.0 40.0 134.0 32.0 152.0 32.0 158.0 42.0 190.0 44.0 197.0 36.0 226.0 36.0 233.0 47.0 262.0 49.0 270.0 41.0 296.0 41.0 302.0 34.0 318.0 34.0 318 72 -2 72"/></clipPath></defs><symbol id="mark" viewBox="0 0 314 70"><g fill="#f5efe4" fill-rule="evenodd" clip-path="url(#rimA)"><path transform="translate(0)" d="M0 0H36L46 10V31L37 40 46 49V70H32V54L26 46H14V70H0ZM14 13V33H29L32 30V16L29 13Z"/><path transform="translate(54)" d="M0 0H14V70H0Z"/><path transform="translate(76)" d="M0 0H14L29 25 44 0H58V70H44V27L33 45H25L14 27V70H0Z"/><path transform="translate(142)" d="M0 10 10 0H44V14H17L14 17V29H38V42H14V70H0Z"/><path transform="translate(194)" d="M0 0H14V70H0Z"/><path transform="translate(216)" d="M0 0H36L46 10V31L37 40 46 49V70H32V54L26 46H14V70H0ZM14 13V33H29L32 30V16L29 13Z"/><path transform="translate(270)" d="M0 10 10 0H44V14H17L14 17V28H38V41H14V53L17 56H44V70H10L0 60Z"/></g><g fill="url(#lava)" fill-rule="evenodd" clip-path="url(#rimB)"><path transform="translate(0)" d="M0 0H36L46 10V31L37 40 46 49V70H32V54L26 46H14V70H0ZM14 13V33H29L32 30V16L29 13Z"/><path transform="translate(54)" d="M0 0H14V70H0Z"/><path transform="translate(76)" d="M0 0H14L29 25 44 0H58V70H44V27L33 45H25L14 27V70H0Z"/><path transform="translate(142)" d="M0 10 10 0H44V14H17L14 17V29H38V42H14V70H0Z"/><path transform="translate(194)" d="M0 0H14V70H0Z"/><path transform="translate(216)" d="M0 0H36L46 10V31L37 40 46 49V70H32V54L26 46H14V70H0ZM14 13V33H29L32 30V16L29 13Z"/><path transform="translate(270)" d="M0 10 10 0H44V14H17L14 17V28H38V41H14V53L17 56H44V70H10L0 60Z"/></g></symbol></svg>
+<canvas id="view"></canvas>
+
+<div id="hud" class="off" aria-hidden="true">
+  <div id="marks"></div>
+  <div class="mv" id="nose"><svg viewBox="0 0 30 30"><path d="M15 1v8M15 21v8M1 15h8M21 15h8"/><circle cx="15" cy="15" r="1"/></svg></div>
+  <div class="mv" id="pip"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="14"/><circle cx="17" cy="17" r="1.300"/></svg></div>
+  <div id="threats"></div>
+  <div class="dial" id="spd"><small>km/h</small><span></span><small id="gee"></small></div>
+  <div class="dial" id="alt"><small>m high</small><span></span><small id="mode"></small></div>
+  <div id="stat"><div id="left"></div><div id="boss" hidden><b></b><div><i></i></div></div></div>
+  <canvas id="rad" width="184" height="184"></canvas>
+  <div id="life"><div id="hull"><b></b><span><i></i></span></div><div id="chg"><b></b><span><i></i></span></div></div>
+  <p id="say"></p>
+  <div id="warn"></div>
+  <div id="big"><h2></h2><p></p></div>
+  <div id="pads"><div id="stick"><i></i><b></b></div><button class="pad" id="bGun" aria-label="Gun"><svg viewBox="0 0 24 24"><path d="M4 9h9.5c3 0 5.5 1.4 6.5 3-1 1.6-3.500 3-6.500 3H4zM7.500 9v6"/></svg><span>Gun</span></button><button class="pad" id="bMsl" aria-label="Missile"><svg class="fill" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.900"/></svg><svg viewBox="0 0 24 24"><path d="M8 16.500 16.600 7.900C17.800 6.700 19.400 6 21 6c0 1.600-.7 3.200-1.900 4.400L10.500 19zM9.500 15l-4 .2 2.300-3.700M12 17.500l-.2 4 3.700-2.300M7.500 19.500 5 22"/></svg><span>Missile</span></button><button class="pad" id="bSpc" aria-label="Special"><svg class="fill" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.900"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.500v4.300M12 17.200v4.300M2.500 12h4.300M17.200 12h4.300"/></svg><span>Special</span></button><button class="pad" id="bBst" aria-label="Boost"><svg viewBox="0 0 24 24"><path d="m6 12.500 6-6 6 6M6 19l6-6 6 6"/></svg><span>Boost</span></button><button class="pad" id="bEvd" aria-label="Evade"><svg class="fill" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.900"/></svg><svg viewBox="0 0 24 24"><path d="M5 13.500a7.500 7.500 0 1 0 2.700-5.800M7.800 3.500v4.400h4.400"/></svg><span>Evade</span></button><button class="pad" id="bBrk" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="m6 7 6 6 6-6M5.500 18h13"/></svg><span>Brake</span></button></div>
+  <div id="tools"><button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg></button><button id="bView" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg></button><button id="bAuto" aria-pressed="false">Autopilot</button></div>
+</div>
+
+<main id="menu" class="off">
+  <div class="top"><svg class="mark" viewBox="0 0 314 70" role="img" aria-label="Rimfire"><use href="#mark"/></svg><button class="round" id="bSet" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button></div>
+  <div id="turn"></div>
+  <div class="deck">
+    <section class="left">
+      <div class="pick"><button id="prev" aria-label="Previous jet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg></button><div><h1><span id="jname"></span> <small id="jnick"></small></h1><p id="jline"></p></div><button id="next" aria-label="Next jet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg></button></div>
+      <div class="facts"><div>Speed<i id="fS"></i></div><div>Turn<i id="fT"></i></div><div>Armor<i id="fA"></i></div></div>
+      <p class="skill" id="jskill"></p>
+    </section>
+    <section class="right">
+      <div class="fields" id="fields"></div>
+      <button class="tag" id="go">Launch</button>
+    </section>
+  </div>
+</main>
+
+<div id="wait" hidden><img alt=""><p></p></div>
+<div class="card" id="card" hidden><div></div></div>
+<div id="boot"><div><svg class="mark" viewBox="0 0 314 70" role="img" aria-label="Rimfire"><use href="#mark"/></svg><div class="bar"><i id="bar"></i></div><p id="tell">Rolling out the jets</p></div></div>
+<script type="module" src="js/main.js"></script>
+<script nomodule>document.getElementById('tell').textContent='This browser is too old for the game. Please update it, or open the page in Chrome, Edge, Firefox or Safari.'</script>
+</body>
+</html>
