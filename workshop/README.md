@@ -4,7 +4,7 @@ The scripts that made the game's land, jets, skies, effects and sound. You don't
 
 `./make.sh` lists the parts, and `./make.sh land` (or any other part) makes that part again and puts it where the game reads it.
 
-`ground`, `jets`, `effects`, `effekseer`, `sound` and `voice` give exactly the files in this repo, and so does `land` for every battlefield but the Grand Canyon. The canyon, the clouds and the far skies come out alike but not the same, because their scripts kept improving after those files were made. For that reason `./make.sh land` leaves the canyon alone; `./make.sh canyon` makes a new one.
+`ground`, `jets`, `effects`, `effekseer`, `sound` and `voice` give exactly the files in this repo, and so does `land` for every battlefield but the Grand Canyon. The canyon, the clouds, the far skies and the fireballs come out alike but not the same, because their scripts changed a little after those files were made. For that reason `./make.sh land` leaves the canyon alone; `./make.sh canyon` makes a new one.
 
 | Part | What it makes | How |
 |---|---|---|

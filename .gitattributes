@@ -7,3 +7,4 @@
 lib/** linguist-vendored
 ui/fonts.css linguist-vendored
 workshop/** -linguist-detectable
+js/** linguist-generated=false
