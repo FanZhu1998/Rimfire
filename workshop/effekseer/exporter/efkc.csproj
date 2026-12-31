@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><AllowUnsafeBlocks>true</AllowUnsafeBlocks><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><DefineConstants>DOTNET_STARNDARD</DefineConstants><NoWarn>$(NoWarn);CS0168;CS0219;CS0414;CS0649;CS0169;CS0108;CS0162;CS0618;SYSLIB0011;CS8981;CA1416;CS0067</NoWarn><InvariantGlobalization>true</InvariantGlobalization><UseAppHost>false</UseAppHost></PropertyGroup>
+  <ItemGroup><Reference Include="Newtonsoft.Json"><HintPath>$(MSBuildExtensionsPath)/Newtonsoft.Json.dll</HintPath></Reference></ItemGroup>
+</Project>

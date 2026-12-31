@@ -89,6 +89,7 @@ Plain JavaScript modules with no build step: edit a file in `js/` and reload.
 | `snd/` | Music, sound effects and voices |
 | `ui/` | Fonts, styles, icons and menu pictures |
 | `lib/` | [three.js](https://threejs.org), [Jolt Physics](https://github.com/jrouwe/JoltPhysics.js) and [Effekseer](https://github.com/effekseer/Effekseer), all MIT, with their licenses |
+| `workshop/` | The scripts that made the land, jets, clouds, ground, effects, music and voices |
 
 ## Credits
 

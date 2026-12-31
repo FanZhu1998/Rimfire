@@ -6,3 +6,4 @@
 *.wasm binary
 lib/** linguist-vendored
 ui/fonts.css linguist-vendored
+workshop/** -linguist-detectable
