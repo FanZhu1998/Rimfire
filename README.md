@@ -23,14 +23,16 @@ A 3D jet fighter game. Pick one of five jets and one of four battlefields, fight
 | J-35A Cloud Dragon 云龙 | Light, and the hardest to hold in sight | **Ghost:** every lock on you breaks, and stays broken for eight seconds |
 | J-16 Hidden Dragon 潜龙 | Two seats and a wing full of missiles | **Full salvo:** eight missiles, one after another |
 
+Take an American jet and you fight Chinese ones. Take a Chinese jet and you fight American ones.
+
 ## The battlefields
 
-| Place | Light | The ace |
-|---|---|---|
-| Grand Canyon | Last light | Ember, in a black J-20 |
-| Colorado Mountains | Morning after the first snow | Whiteout, in a white F-35A |
-| Red Rocks, Arizona | Afternoon, with a storm building | Brass, in a gold J-16 |
-| Utah Desert | First light | Nocturne, in a violet F-22 |
+| Place | Light | The ace | If you fly American | If you fly Chinese |
+|---|---|---|---|---|
+| Grand Canyon | Last light | Ember, in black | J-20 | F-22 |
+| Colorado Mountains | Morning after the first snow | Whiteout, in white | J-35A | F-35A |
+| Red Rocks, Arizona | Afternoon, with a storm building | Brass, in gold | J-16 | F-35A |
+| Utah Desert | First light | Nocturne, in violet | J-20 | F-22 |
 
 ## Controls
 
@@ -55,9 +57,11 @@ The settings have an easier difficulty, aim help, a guard against hitting the gr
 ## What's in it
 
 - **Flight you can feel.** Jolt Physics moves the jets and their wreckage. Pull hard and the edges of your view darken and blur.
+- **The sound barrier.** Hold boost and the air around the jet turns to cloud, then it bursts through with a double boom.
+- **Five cockpits**, each with its own layout, worn metal and cloth, live screens, and a head-up display that lines up with the real horizon.
 - **Land shaped by water.** Erosion noise cuts gullies and ridges into the slopes, dressed in scanned rock, sand and meadow with physically based materials.
 - **Rivers and lakes** with waves, sun glitter and reflections of the cliffs above them.
-- **Skies with depth.** Light scatters through the air, and volumetric clouds throw their shade on the ground.
+- **Skies with depth.** Light scatters through the air. The clouds were grown in a small weather simulation, and you can fly right through them.
 - **Fire and smoke.** Effekseer drives the engine flames, missiles and explosions, and burning wrecks send up volumetric smoke.
 - **A cinematic picture.** Motion blur, glowing lights and a color grade for each battlefield.
 - **Voices on the radio** and an original score that picks up speed when an ace arrives.
@@ -83,13 +87,13 @@ Plain JavaScript modules with no build step: edit a file in `js/` and reload.
 | Folder | What's in it |
 |---|---|
 | `js/` | The game: flight, enemy pilots, missions, land, water, sky, effects, sound and picture |
-| `jets/` | The five jets: 3D models and their paint |
+| `jets/`, `pit/` | The five jets and their cockpits: 3D models and their paint |
 | `land/`, `tex/` | The shape of each battlefield, and the scanned ground that covers it |
 | `sky/`, `cloud/`, `fx/`, `efk/` | Skies, clouds, fireballs and Effekseer effects |
 | `snd/` | Music, sound effects and voices |
 | `ui/` | Fonts, styles, icons and menu pictures |
 | `lib/` | [three.js](https://threejs.org), [Jolt Physics](https://github.com/jrouwe/JoltPhysics.js) and [Effekseer](https://github.com/effekseer/Effekseer), all MIT, with their licenses |
-| `workshop/` | The scripts that made the land, jets, clouds, ground, effects, music and voices |
+| `workshop/` | The scripts that made the land, jets, cockpits, clouds, ground, effects, music and voices |
 
 ## Credits
 

@@ -28,6 +28,8 @@ export class Snd {
   fox() { this.radio('fox' + (1 + Math.random() * 4 | 0), 0, 1); }
   zip() { if (this.t - (this.zt || 0) < .05) return; this.zt = this.t; this.one('zip' + (Math.random() * 3 | 0), .42, { pan: rnd(-.8, .8), rate: rnd(.85, 1.2) }); }
   boom(p, k = 1) { const f = this.from(p, 520), w = Math.min(.9, f.d / 343 * .28); if (f.d < 1500) this.one('boom' + (Math.random() * 3 | 0), Math.min(1, f.g * 1.15 * k + .06), { pan: f.pan * .7, wait: w, rate: rnd(.86, 1.08), low: f.d > 700 ? 2600 : 0 }); this.one('far' + (Math.random() * 2 | 0), Math.min(.8, .34 * k + .3 * f.g), { pan: f.pan * .5, wait: w + .05, rate: rnd(.9, 1.1) }); }
+  // through the speed of sound. your own you feel more than hear, that of another comes late and from its side
+  sonic(k) { if (k.me) { this.one('sonic', .92, { rate: .96 }); this.one('mpass', .5, { rate: .8 }); return; } const f = this.from(k.p, 420); if (f.d < 3200) this.one('sonic', Math.min(.8, f.g * 1.1 + .05), { pan: f.pan * .8, wait: Math.min(1.1, f.d / 343 * .35), rate: rnd(.95, 1.06), low: f.d > 900 ? 1400 : 0 }); }
   hit(how) { this.one('hit' + (Math.random() * 3 | 0), how === 'gun' ? .5 : .95, { rate: rnd(.85, 1.15), pan: rnd(-.4, .4) }); if (how !== 'gun') this.one('boom0', .5, { rate: 1.15 }); }
   tick_() { if (this.t - (this.kt || 0) < .045) return; this.kt = this.t; this.one('tick', .34, { ui: 1, rate: rnd(.95, 1.05) }); }
   whoosh() { this.one('mpass', .8, { rate: rnd(.9, 1.1), pan: rnd(-.6, .6) }); }

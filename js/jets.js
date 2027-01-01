@@ -5,11 +5,11 @@ import { NOISE_GLSL } from './land.js';
 import { EYE, EYE_GLSL } from './mirror.js';
 import { getJSON, getImage, fromBase64, clamp, damp } from './util.js';
 export const JETS = {
-  f22: { name: 'F-22', nick: 'Raptor', from: 'United States', line: 'Vectoring nozzles. Turns inside anything here.', skill: 'Quad lock', skillLine: 'Four missiles, four targets, one press.', mass: 24000, len: 18.9, speed: .92, turn: 1, roll: .94, guard: .82, arms: .86 },
-  f35: { name: 'F-35A', nick: 'Lightning II', from: 'United States', line: 'Sees all the way round. Fires behind itself.', skill: 'All-round sight', skillLine: 'Missiles that hit targets on any side, even behind.', mass: 22000, len: 15.7, speed: .74, turn: .80, roll: .84, guard: .90, arms: .92 },
-  j20: { name: 'J-20', nick: 'Mighty Dragon 威龙', from: 'China', line: 'Long, fast and heavy. Strikes from far away.', skill: 'Long spear', skillLine: 'Three very fast missiles with twice the reach.', mass: 27000, len: 21.2, speed: 1, turn: .86, roll: .80, guard: .94, arms: .96 },
-  j35: { name: 'J-35A', nick: 'Cloud Dragon 云龙', from: 'China', line: 'Light and slippery. The hardest to hold in sight.', skill: 'Ghost', skillLine: 'Every lock on you breaks, and stays broken for eight seconds.', mass: 20000, len: 17.3, speed: .84, turn: .94, roll: 1, guard: .78, arms: .80 },
-  j16: { name: 'J-16', nick: 'Hidden Dragon 潜龙', from: 'China', line: 'Two seats and a wing full of missiles.', skill: 'Full salvo', skillLine: 'Eight missiles leave the rails one after another.', mass: 28000, len: 21.9, speed: .88, turn: .82, roll: .78, guard: 1, arms: 1 }
+  f22: { name: 'F-22', nick: 'Raptor', from: 'United States', team: 'us', line: 'Vectoring nozzles. Turns inside anything here.', skill: 'Quad lock', skillLine: 'Four missiles, four targets, one press.', mass: 24000, len: 18.9, speed: .92, turn: 1, roll: .94, guard: .82, arms: .86 },
+  f35: { name: 'F-35A', nick: 'Lightning II', from: 'United States', team: 'us', line: 'Sees all the way round. Fires behind itself.', skill: 'All-round sight', skillLine: 'Missiles that hit targets on any side, even behind.', mass: 22000, len: 15.7, speed: .74, turn: .80, roll: .84, guard: .90, arms: .92 },
+  j20: { name: 'J-20', nick: 'Mighty Dragon 威龙', from: 'China', team: 'cn', line: 'Long, fast and heavy. Strikes from far away.', skill: 'Long spear', skillLine: 'Three very fast missiles with twice the reach.', mass: 27000, len: 21.2, speed: 1, turn: .86, roll: .80, guard: .94, arms: .96 },
+  j35: { name: 'J-35A', nick: 'Cloud Dragon 云龙', from: 'China', team: 'cn', line: 'Light and slippery. The hardest to hold in sight.', skill: 'Ghost', skillLine: 'Every lock on you breaks, and stays broken for eight seconds.', mass: 20000, len: 17.3, speed: .84, turn: .94, roll: 1, guard: .78, arms: .80 },
+  j16: { name: 'J-16', nick: 'Hidden Dragon 潜龙', from: 'China', team: 'cn', line: 'Two seats and a wing full of missiles.', skill: 'Full salvo', skillLine: 'Eight missiles leave the rails one after another.', mass: 28000, len: 21.9, speed: .88, turn: .82, roll: .78, guard: 1, arms: 1 }
 };
 export const IDS = Object.keys(JETS);
 // liveries: three greys (or not greys), edge bands, nose, then how the pattern is cut: [kind, size in metres, edge], and the belly
@@ -79,7 +79,8 @@ export class Jet {
   constructor(d, paint, cls = 1) {
     this.d = d; this.id = d.id; this.meta = d.meta; this.o = new T.Group(); this.near = new T.Group(); this.o.add(this.near); this.skin = skinMaterial(d, paint || d.id); this.u = this.skin.userData.u; this.u.uCls.value = cls; this.glass = glassMaterial(PAINT[paint] || PAINT[d.id], this.u); this.p = {}; this.a = {}; this.u.uSeed.value = 0;
     for (const p of d.parts) { const gl = p.n.endsWith('.glass'), m = new T.Mesh(p.g, gl ? this.glass : this.skin); m.castShadow = !gl; m.receiveShadow = !gl; m.renderOrder = gl ? 4 : 0; if (p.n !== 'body' && !gl) { const h = new T.Group(); h.position.set(...p.p); m.position.set(-p.p[0], -p.p[1], -p.p[2]); h.add(m); this.near.add(h); this.p[p.n] = { h, ax: new T.Vector3(...p.x), v: 0 }; } else this.near.add(m); }
-    const own = !paint || paint === d.id, mk = own ? 'real' : (PAINT[paint].badge || 'n' + ((Math.random() * 4) | 0)), mg = d.marks[mk]; if (mg) { this.markM = markMaterial(d, PAINT[paint] || PAINT[d.id], this.u, own); const m = new T.Mesh(mg, this.markM); m.renderOrder = 3; this.near.add(m); }
+    const own = !paint || paint === d.id, mk = own ? 'real' : (PAINT[paint].badge || 'real'), mg = d.marks[mk]; // every jet carries the star of its own side, in the colours it is dressed in; the aces have their emblems
+     if (mg) { this.markM = markMaterial(d, PAINT[paint] || PAINT[d.id], this.u, own); const m = new T.Mesh(mg, this.markM); m.renderOrder = 3; this.near.add(m); }
     if (d.marks.lit) { this.el = litMat((PAINT[paint] || PAINT[d.id]).el); const m = new T.Mesh(d.marks.lit, this.el); m.renderOrder = 5; this.near.add(m); }
     this.va = new T.Mesh(d.sheet || (d.sheet = sheet(d.meta)), sheetMat()); this.va.visible = false; this.va.renderOrder = 6; this.o.add(this.va);
     this.far = d.lods.map(g => { const m = new T.Mesh(g, this.skin); m.visible = false; this.o.add(m); return m; }); this.lod = 0; this.noz = 0; this.vis = 1;

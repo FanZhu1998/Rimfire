@@ -84,7 +84,7 @@ p{text-wrap:pretty}
 #nose svg{position:absolute;left:-15px;top:-15px;width:30px;height:30px;fill:none;stroke:var(--hud);stroke-width:1.5}
 #pip svg{position:absolute;left:-17px;top:-17px;width:34px;height:34px;fill:none;stroke:var(--hud);stroke-width:1.8}#pip.hot svg{stroke:#ffb03a}
 #threat svg{position:absolute;left:-14px;top:-14px;width:28px;height:28px;fill:var(--bad)}
-.dial{position:absolute;top:50%;display:grid;gap:3px;font-size:17px;transform:translateY(-50%)}.dial small{font-size:11.5px;opacity:.8}
+.dial{position:absolute;top:50%;display:grid;gap:3px;font-size:17px;transform:translateY(-50%)}.dial small{font-size:11.5px;opacity:.8}.dial small.over{opacity:1;color:#ffdca8}
 #spd{left:max(calc(var(--sal) + 14px),calc(50% - 250px))}#alt{right:max(calc(var(--sar) + 14px),calc(50% - 250px));text-align:right}
 #stat{position:absolute;left:50%;top:calc(var(--sat) + 16px);transform:translateX(-50%);display:grid;gap:7px;justify-items:center;text-align:center;width:min(56vw,340px)}
 #left{display:flex;gap:7px;justify-content:center;min-height:12px}#left i{width:15px;height:12px;background:var(--hud);clip-path:polygon(50% 0,58% 34%,100% 74%,100% 84%,60% 72%,60% 86%,74% 100%,26% 100%,40% 86%,40% 72%,0 84%,0 74%,42% 34%);opacity:.95}#left i.x{opacity:.24}

@@ -4,12 +4,14 @@ import { WORLDS } from './worlds.js';
 import { JETS } from './jets.js';
 import { rnd, pick, clamp, smooth, store, DEG } from './util.js';
 const V = () => new T.Vector3(), a = V(), b = V(), UP = new T.Vector3(0, 1, 0);
+// whatever you take up, the other side comes to meet you: Chinese jets if yours is American, American jets if it is Chinese
 export const PLAN = {
-  canyon: { groups: [[['f35', 2]], [['j35', 2], ['j16', 1]], [['f22', 2], ['j35', 2]]], ace: { id: 'j20', paint: 'ace0', name: 'Ember', hp: 520, skill: .72 }, hello: 'c0', call: 'a0', talk: 'e0' },
-  rockies: { groups: [[['j35', 3]], [['f35', 2], ['j16', 2]], [['f22', 2], ['j20', 3]]], ace: { id: 'f35', paint: 'ace1', name: 'Whiteout', hp: 540, skill: .78 }, hello: 'c1', call: 'a1', talk: 'e1' },
-  redrock: { groups: [[['j16', 2], ['f35', 1]], [['f22', 2], ['j35', 2]], [['j20', 3], ['f35', 2]]], ace: { id: 'j16', paint: 'ace2', name: 'Brass', hp: 620, skill: .78 }, hello: 'c2', call: 'a2', talk: 'e2' },
-  slick: { groups: [[['f35', 3]], [['j20', 2], ['j35', 3]], [['j16', 2], ['f22', 3]]], ace: { id: 'f22', paint: 'ace3', name: 'Nocturne', hp: 560, skill: .86 }, hello: 'c3', call: 'a3', talk: 'e3' }
+  canyon: { groups: { cn: [[['j35', 2]], [['j16', 2], ['j35', 1]], [['j20', 2], ['j35', 2]]], us: [[['f35', 2]], [['f22', 1], ['f35', 2]], [['f22', 2], ['f35', 2]]] }, ace: { id: { cn: 'j20', us: 'f22' }, paint: 'ace0', name: 'Ember', hp: 520, skill: .72 }, hello: 'c0', call: 'a0', talk: 'e0' },
+  rockies: { groups: { cn: [[['j35', 3]], [['j16', 2], ['j35', 2]], [['j20', 3], ['j35', 2]]], us: [[['f35', 3]], [['f22', 2], ['f35', 2]], [['f22', 3], ['f35', 2]]] }, ace: { id: { cn: 'j35', us: 'f35' }, paint: 'ace1', name: 'Whiteout', hp: 540, skill: .78 }, hello: 'c1', call: 'a1', talk: 'e1' },
+  redrock: { groups: { cn: [[['j16', 2], ['j35', 1]], [['j20', 2], ['j35', 2]], [['j20', 2], ['j16', 1], ['j35', 2]]], us: [[['f35', 3]], [['f22', 2], ['f35', 2]], [['f22', 3], ['f35', 2]]] }, ace: { id: { cn: 'j16', us: 'f35' }, paint: 'ace2', name: 'Brass', hp: 620, skill: .78 }, hello: 'c2', call: 'a2', talk: 'e2' },
+  slick: { groups: { cn: [[['j35', 3]], [['j20', 2], ['j35', 3]], [['j16', 2], ['j20', 3]]], us: [[['f35', 3]], [['f22', 2], ['f35', 3]], [['f22', 3], ['f35', 2]]] }, ace: { id: { cn: 'j20', us: 'f22' }, paint: 'ace3', name: 'Nocturne', hp: 560, skill: .86 }, hello: 'c3', call: 'a3', talk: 'e3' }
 };
+export const against = (w, id) => { const P = PLAN[w], t = JETS[id].team === 'us' ? 'cn' : 'us'; return { ...P, groups: P.groups[t], ace: { ...P.ace, id: P.ace.id[t] } }; };
 const HP = { f22: 90, f35: 85, j20: 100, j35: 75, j16: 130 }, SK = { f22: .55, f35: .3, j20: .45, j35: .4, j16: .3 };
 // who says what
 export const LINES = {
@@ -24,7 +26,7 @@ export const LINES = {
 export class Mission {
   constructor(app) { this.app = app; this.on = false; this.slow = 1; }
   begin(i, id, from = 0) {
-    const { g, v, hud, snd } = this.app, w = WORLDS[i]; this.i = i; this.id = id; this.w = w; this.plan = PLAN[w.id]; this.on = true; this.n = from; this.t = 0; this.slow = 1; this.late = []; this.all = 0; this.kt = 0; g.boss = null; hud.bossBar(null); hud.foes(0, 0); v.clear(); g.start(id); g.calm = true; g.play = true; g.assist = this.app.assist; g.spec = from ? 1 : .4; this.fail = from || this.retry ? this.fail : 0; g.base = clamp((this.app.easy ? .3 : 0) + (this.fail || 0) * .16, 0, .75); g.in.auto = this.auto || false; this.retry = false;
+    const { g, v, hud, snd } = this.app, w = WORLDS[i]; this.i = i; this.id = id; this.w = w; this.plan = against(w.id, id); this.on = true; this.n = from; this.t = 0; this.slow = 1; this.late = []; this.all = 0; this.kt = 0; g.boss = null; hud.bossBar(null); hud.foes(0, 0); v.clear(); g.start(id); g.calm = true; g.play = true; g.assist = this.app.assist; g.spec = from ? 1 : .4; this.fail = from || this.retry ? this.fail : 0; g.base = clamp((this.app.easy ? .3 : 0) + (this.fail || 0) * .16, 0, .75); g.in.auto = this.auto || false; this.retry = false;
     this.go('intro'); v.rig.set('fly', { ahead: 300, side: from ? -15 : 15, h: 3 }); hud.show(false); hud.big(w.name, w.when); snd.music('cruise'); snd.say(from ? 'back' : this.plan.hello, .9); snd.pass(1.1);
   }
   go(s) { this.s = s; this.t = 0; }

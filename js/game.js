@@ -83,7 +83,7 @@ export class Game {
   step(dt) {
     this.time += dt; const me = this.me; this.aim = this.aim || V(); if (me && me.live) {
       const h = me.hp / me.max; this.ease = damp(this.ease, clamp((this.base || 0) + smooth(.75, .15, h) * .75, 0, 1), .8, dt); this.harm = mix(1, .34, this.ease); me.hurtT += dt; if (me.hurtT > 5 && me.hp < me.max) me.hp = Math.min(me.max, me.hp + dt * (h < .35 ? 7 : 3)); me.ghost = Math.max(0, me.ghost - dt); for (let i = 0; i < this.rails.length; i++) { const r = this.rails[i]; if (r < 1) { this.rails[i] = Math.min(1, r + dt / 3.4); if (this.rails[i] >= 1) this.on.loaded && this.on.loaded(); break; } } this.flare = Math.min(1, this.flare + dt / 7); if (!this.calm) { const s = this.spec; this.spec = Math.min(1, s + dt / 26); if (s < 1 && this.spec >= 1) this.on.charged && this.on.charged(); } }
-    for (const c of this.crafts) if (c.live) { c.t += dt; c.fly.sense(); if (!c.me) c.hurtT += dt; }
+    for (const c of this.crafts) if (c.live) { c.t += dt; c.fly.sense(); if (c.fly.bang) { c.fly.bang = false; this.on.mach && this.on.mach(c); } if (!c.me) c.hurtT += dt; }
     if (me && me.live) {
       this.sight(dt); this.pilot(dt); this.gunT -= dt; if (this.in.gun && !this.calm && this.gunT <= 0) { this.gunT = this.gunT < -.1 ? 0 : this.gunT; this.gunT += 1 / 17; a.copy(me.fly.f); if (this.lock.t && this.off < (this.wide ? .075 : .055) && this.range < 1900) a.lerp(this.aim, .9).normalize(); this.gun(me, a, me.ghost > 0 ? 11 : 7.5, .0022); this.firing = .12; } this.firing = Math.max(0, (this.firing || 0) - dt);
       if (this.pend > 0) { this.pend -= dt; if (this.lock.t && this.lock.k >= 1) this.fireMissile(); }

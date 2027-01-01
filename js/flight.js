@@ -9,7 +9,7 @@ export class Flyer {
     this.gm = 15 * G * (.52 + .48 * spec.turn); this.rm = 4.1 * (.45 + .55 * spec.roll); this.dry = 15; this.wet = 28 + 12 * spec.speed; this.cd = this.dry / (340 * 340) / (.8 + .2 * spec.speed); this.boost = 0; this.brake = 0; this.heat = .5; this.tight = 0; this.c = { pitch: 0, roll: 0, yaw: 0, brake: 0, flap: 0, heat: .5, burn: 0 }; this.sense();
   }
   sense() {
-    const b = this.b, e = b.q; this.f.set(0, 0, -1).applyQuaternion(e); this.r.set(1, 0, 0).applyQuaternion(e); this.u.set(0, 1, 0).applyQuaternion(e); this.sp = b.v.length(); if (this.sp > 1) this.vh.copy(b.v).divideScalar(this.sp); else this.vh.copy(this.f); this.al = Math.atan2(-b.v.dot(this.u), Math.max(1, b.v.dot(this.f))); this.be = Math.asin(clamp(this.vh.dot(this.r), -1, 1)); this.ld.crossVectors(this.r, this.vh).normalize(); const p = b.p; this.gnd = this.land.at(p.x, p.z); this.agl = p.y - this.gnd;
+    const b = this.b, e = b.q; this.f.set(0, 0, -1).applyQuaternion(e); this.r.set(1, 0, 0).applyQuaternion(e); this.u.set(0, 1, 0).applyQuaternion(e); this.sp = b.v.length(); if (this.sp > 1) this.vh.copy(b.v).divideScalar(this.sp); else this.vh.copy(this.f); this.al = Math.atan2(-b.v.dot(this.u), Math.max(1, b.v.dot(this.f))); this.be = Math.asin(clamp(this.vh.dot(this.r), -1, 1)); this.ld.crossVectors(this.r, this.vh).normalize(); const p = b.p; this.gnd = this.land.at(p.x, p.z); this.agl = p.y - this.gnd; this.mach = this.sp / (340.3 - .0041 * p.y); if (this.mach >= 1) { if (!this.sup) this.sup = this.bang = true; } else if (this.mach < .95) this.sup = false;
   }
   // the hardest turn the wings can give at this speed
   pull(k = 1) { return Math.min(this.gm * k, this.gm * 1.06 * k * (this.sp * this.sp) / (VC * VC)); }
