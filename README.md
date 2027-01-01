@@ -8,9 +8,9 @@ A 3D jet fighter game. Pick one of five jets and one of four battlefields, fight
 
 <p>
   <img src="docs/menu.jpg" width="24%" alt="The menu, with an F-22 over the Grand Canyon and the four battlefields to choose from">
-  <img src="docs/canyon.jpg" width="24%" alt="An F-22 firing a missile at an F-35A above a river in the Grand Canyon">
-  <img src="docs/redrock.jpg" width="24%" alt="A J-20 banking over the buttes of the Red Rocks with a storm building">
-  <img src="docs/colorado.jpg" width="24%" alt="A J-35A turning in front of snowy peaks in the Colorado Mountains">
+  <img src="docs/canyon.jpg" width="24%" alt="An F-22 firing a missile at a J-35A above the Grand Canyon, with tall clouds on both sides">
+  <img src="docs/redrock.jpg" width="24%" alt="A J-20 heading for a dark thunderhead over the buttes of the Red Rocks">
+  <img src="docs/colorado.jpg" width="24%" alt="A J-35A in a steep turn over the snowy peaks of the Colorado Mountains, with white clouds beside it">
 </p>
 
 ## The jets
@@ -55,6 +55,11 @@ The settings have an easier difficulty, aim help, a guard against hitting the gr
 ![The game on a phone: a J-20 flying low between canyon walls at sunrise, with the touch buttons on the right](docs/phone.jpg)
 
 ## What's in it
+
+<p>
+  <img src="docs/boom.jpg" width="49%" alt="An F-22 breaking the sound barrier in the Grand Canyon, wrapped in mist, with a ring of vapor opening around it">
+  <img src="docs/cockpit.jpg" width="49%" alt="The view from the front seat of a J-16, with round dials, green screens and a thunderhead ahead">
+</p>
 
 - **Flight you can feel.** Jolt Physics moves the jets and their wreckage. Pull hard and the edges of your view darken and blur.
 - **The sound barrier.** Hold boost and the air around the jet turns to cloud, then it bursts through with a double boom.
