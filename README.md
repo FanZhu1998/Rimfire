@@ -4,7 +4,7 @@
 
 A 3D jet fighter game. Pick one of five jets and one of four battlefields, fight through three groups of enemies, then face the ace waiting behind them.
 
-![A J-20 flying low over water between red cliffs, the sun low ahead and a violet flame behind it](docs/hero.jpg)
+![A J-20 flying low over water between dark red cliffs, the sun low ahead and violet flames behind it](docs/hero.jpg)
 
 <p>
   <img src="docs/menu.jpg" width="24%" alt="The menu, with an F-22 over the Grand Canyon and the four battlefields to choose from">
@@ -52,20 +52,45 @@ Take an American jet and you fight Chinese ones. Take a Chinese jet and you figh
 
 The settings have an easier difficulty, aim help, a guard against hitting the ground, and a faster picture for older phones.
 
-![The game on a phone: a J-20 flying low between canyon walls at sunrise, with the touch buttons on the right](docs/phone.jpg)
+## Maneuvers
+
+Seven classics have no button of their own. Hold Brake or Boost and flick the stick the same way twice, quickly.
+
+| | Phone and gamepad | Keyboard | What it does |
+|---|---|---|---|
+| **Pugachev's Cobra** | Brake + up, up | C + W W | The jet rears up and stands on its tail. Whoever is behind flies past |
+| **Kulbit** | The same, and keep holding up | The same, and keep holding W | The nose goes all the way round |
+| **J-turn** | Brake + left, left or right, right | C + A A or D D | Turns around on the spot |
+| **Falling leaf** | Brake + down, down | C + S S | Drops flat and turns once around, so the guns sweep the whole sky |
+| **Barrel roll** | Boost + left, left or right, right | Shift + A A or D D | A corkscrew around its own path |
+| **Immelmann turn** | Boost + up, up | Shift + W W | Half a loop up and half a roll: higher, and heading back |
+| **Split-S** | Boost + down, down | Shift + S S | Over on its back and down through half a loop |
+
+<p>
+  <img src="docs/cobra.jpg" width="32.6%" alt="An F-22 standing on its tail in a Cobra above the Red Rocks, its wings wrapped in white vapor">
+  <img src="docs/jturn.jpg" width="32.6%" alt="A J-20 swinging around on its tail in a J-turn">
+  <img src="docs/barrel.jpg" width="32.6%" alt="A J-35A upside down at the top of a barrel roll, trailing vapor and flame">
+</p>
+
+Any of them can make a missile lose you. The game teaches them as you fly, and the pause screen lists them all. The falling leaf and the Split-S need a lot of air below. The autopilot flies them too, and so do the aces.
+
+![The game on a phone: a J-20 in the middle of a Cobra among red cliffs, with the stick on the left and the touch buttons on the right](docs/phone.jpg)
 
 ## What's in it
 
 <p>
+  <img src="docs/jet.jpg" width="49%" alt="An F-22 up close over snowy mountains, with panel lines and scratches in its paint and the pilot under a glass canopy">
+  <img src="docs/water.jpg" width="49%" alt="A J-20 just above a mountain lake, tearing up the water behind it">
   <img src="docs/boom.jpg" width="49%" alt="An F-22 breaking the sound barrier in the Grand Canyon, wrapped in mist, with a ring of vapor opening around it">
   <img src="docs/cockpit.jpg" width="49%" alt="The view from the front seat of a J-16, with round dials, green screens and a thunderhead ahead">
 </p>
 
+- **Jets worth a close look.** Panel lines, rivets, scratches, soot and heat-colored metal, and a pilot strapped in under a glass canopy.
 - **Flight you can feel.** Jolt Physics moves the jets and their wreckage. Pull hard and the edges of your view darken and blur.
 - **The sound barrier.** Hold boost and the air around the jet turns to cloud, then it bursts through with a double boom.
 - **Five cockpits**, each with its own layout, worn metal and cloth, live screens, and a head-up display that lines up with the real horizon.
 - **Land shaped by water.** Erosion noise cuts gullies and ridges into the slopes, dressed in scanned rock, sand and meadow with physically based materials.
-- **Rivers and lakes** with waves, sun glitter and reflections of the cliffs above them.
+- **Rivers and lakes** with waves, sun glitter and reflections of the cliffs above them. Fly low and the jet tears up the water behind it.
 - **Skies with depth.** Light scatters through the air. The clouds were grown in a small weather simulation, and you can fly right through them.
 - **Fire and smoke.** Effekseer drives the engine flames, missiles and explosions, and burning wrecks send up volumetric smoke.
 - **A cinematic picture.** Motion blur, glowing lights and a color grade for each battlefield.

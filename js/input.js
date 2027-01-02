@@ -19,12 +19,18 @@ export class Input {
     const P = navigator.getGamepads ? navigator.getGamepads() : []; let p = null; for (const q of P) if (q && q.connected && q.axes.length > 1) { p = q; break; } if (!p) return; const B = i => !!(p.buttons[i] && p.buttons[i].pressed), n = { ArrowLeft: B(14) || p.axes[0] < -.55, ArrowRight: B(15) || p.axes[0] > .55, ArrowUp: B(12) || p.axes[1] < -.55, ArrowDown: B(13) || p.axes[1] > .55, Enter: B(0) || B(9), Escape: B(1) };
     if (this.pm) for (const c in n) if (n[c] && !this.pm[c]) { this.seen('pad'); this.on.key({ code: c, pad: true, preventDefault() { } }); } this.pm = n;
   }
+  // out to the rim, back to the middle, and out again the same way: with Brake or Boost held, that calls up one of the old tricks. the button may also come a moment late.
+  // gap: how soon the second flick has to follow. keys get less, because small corrections with them are taps too
+  flick(x, y, b, s, dt, gap) {
+    const F = this.fk || (this.fk = { ready: true, way: '', t: 9, late: 0 }), X = Math.abs(x), Y = Math.abs(y), m = Math.max(X, Y); F.t += dt; F.late -= dt; this.combo = null; if (m < .36) F.ready = true; else if (F.ready && m > .60 && m > 1.3 * Math.min(X, Y)) { const w = Y > X ? (y > 0 ? 'up' : 'down') : x > 0 ? 'right' : 'left'; F.ready = false; if (F.way === w && F.t < gap) { F.way = ''; F.call = w; F.late = .28; } else { F.way = w; F.t = 0; } }
+    if (F.late > 0 && (b || s)) { this.combo = { way: F.call, brake: !!s }; F.late = 0; }
+  }
   read(dt) {
     this.pm = null;
     const K = this.k; let x = 0, y = 0, raw = false; if (this.st) { x = this.st.a || 0; y = this.st.b || 0; raw = true; } else { x = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0); y = (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); if (!x && !y && this.mouse && !this.touch) { const c = v => Math.sign(v) * Math.max(0, Math.abs(v) - .06) / .94; x = c(this.mx); y = c(this.my); raw = true; } }
-    let g = this.d.gun || K.Space ? 1 : 0, b = this.d.boost || K.ShiftLeft || K.ShiftRight ? 1 : 0, s = this.d.brake || K.ControlLeft || K.KeyC || K.KeyX ? 1 : 0; const P = navigator.getGamepads ? navigator.getGamepads() : []; let p = null; for (const q of P) if (q && q.connected && q.axes.length > 1) { p = q; break; }
+    let g = this.d.gun || K.Space ? 1 : 0, b = this.d.boost || K.ShiftLeft || K.ShiftRight ? 1 : 0, s = this.d.brake || K.KeyC || K.KeyX ? 1 : 0; const P = navigator.getGamepads ? navigator.getGamepads() : []; let p = null; for (const q of P) if (q && q.connected && q.axes.length > 1) { p = q; break; }
     if (p) { const z = v => Math.abs(v) < .12 ? 0 : (v - Math.sign(v) * .12) / .88, a = z(p.axes[0]), c = z(p.axes[1]), B = i => p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .4); if (a || c) { x = a; y = c; raw = true; this.seen('pad'); } if (B(7)) g = 1; if (B(0) || B(10)) b = 1; if (B(6)) s = 1; [[5, 'missile'], [4, 'special'], [1, 'evade'], [2, 'auto'], [3, 'target'], [11, 'view'], [9, 'pause']].forEach(([i, n]) => { const v = !!B(i); if (v && !this.pb[i]) { this.seen('pad'); this.on.press(n); } this.pb[i] = v; }); }
-    const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } y = -y; if (this.flip) y = -y; const k = raw ? 26 : 9; this.x = damp(this.x, x * Math.min(1, this.sens), k, dt); this.y = damp(this.y, y * Math.min(1, this.sens), k, dt); if (Math.abs(this.x) < .004) this.x = 0; if (Math.abs(this.y) < .004) this.y = 0; this.gun = !!g; this.boost = !!b; this.brake = !!s; return this;
+    const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } y = -y; if (this.flip) y = -y; this.flick(x, y, b, s, dt, raw ? .55 : .40); const k = raw ? 26 : 9; this.x = damp(this.x, x * Math.min(1, this.sens), k, dt); this.y = damp(this.y, y * Math.min(1, this.sens), k, dt); if (Math.abs(this.x) < .004) this.x = 0; if (Math.abs(this.y) < .004) this.y = 0; this.gun = !!g; this.boost = !!b; this.brake = !!s; return this;
   }
 }
 let sw = null; // a tap that can be felt, where the phone allows it

@@ -6,7 +6,7 @@ from jets import *
 import bpy
 from mathutils.bvhtree import BVHTree
 from mathutils import Vector
-KEY=['']; S=2048; OUT='../../jets'; os.makedirs(OUT,exist_ok=True)
+KEY=['']; S=2048; OUT='../../jets'
 FONT='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def noise(n,cells,seed,o=5,g=.55,asp=1):
     r=np.random.default_rng(seed); t=np.zeros((n,n),np.float32); a=1; w=0
@@ -128,34 +128,15 @@ def paint(k,j,sk,fins):
         for i in range(7): p.L('S',[(10.6+i*.10,-.55),(10.6+i*.10,-.25)],.016) # louvres by the intake
         p.dots('T',[(z,x) for z in (11.0,12.5,14.0,15.4) for x in (.45,1.7)],.035)
     return p
-def finish(k,p,sk):
-    n=S*2; f=lambda im:np.asarray(im,np.float32)/255; line=f(p.line); dot=f(p.dot); tape=f(p.tape.filter(ImageFilter.GaussianBlur(1.2))); dia=f(p.dia.filter(ImageFilter.GaussianBlur(1.5))); step=(f(p.step)-128/255.)*255
-    seed=sum(map(ord,k)); a=noise(n,6,seed); b=noise(n,40,seed+1,4); c=noise(n,160,seed+2,3); st=noise(n,5,seed+3,5,.6,asp=22) # long streaks back along the flow
-    soft=nd.gaussian_filter(line,5); soot=nd.gaussian_filter(line,14)
-    # streaks behind joints: smear the lines tailwards
-    e=soft.copy(); tr=np.zeros_like(e); acc=np.zeros(n,np.float32); q=np.float32(.982 if k!='j16' else .986)
-    for x in range(n): acc=acc*q+e[:,x]*(1-q)*3.2; tr[:,x]=acc
-    tr*=np.clip(.45+.55*b,0,1.6)
-    w={'f22':.8,'f35':.7,'j20':.75,'j35':.55,'j16':1.25}[k]
-    shade=.5+w*(.022*a+.018*b+.012*c+.030*np.clip(st,-2,2)*.55)-w*.11*tr-.05*soot-.17*line-.10*dot+step*.0016
-    tapeTone={'f22':.055,'f35':.075,'j20':.0,'j35':.0,'j16':0}[k]; shade+=tapeTone*tape*(1+.4*b)
-    # oil and hydraulic runs under the belly
-    x,y,z0,o=sk.R['B']; Y0,Y1=int(y*2),int((y+(j_span(sk)))*2); bl=noise(n,9,seed+9,5,.6,asp=16)[:Y1-Y0]; shade[Y0:Y1]-=w*.055*np.clip(bl-.4,0,2)
-    rough={'f22':.42,'f35':.50,'j20':.48,'j35':.44,'j16':.52}[k]+.05*a*.6+.04*b+.10*tr-.06*tape*(k=='f22')+.12*line
-    h=-line*1.0-dot*.30+tape*({'f35':.55}.get(k,.22))*(1-line)+.02*c+step*.004; h=nd.gaussian_filter(h,.8)
-    gx=(np.roll(h,-1,1)-np.roll(h,1,1)); gy=(np.roll(h,-1,0)-np.roll(h,1,0)); st2=.85; N=np.stack([-gx*st2,-gy*st2,np.ones_like(h)],-1); N/=np.linalg.norm(N,axis=-1,keepdims=True)
-    zone=np.clip(tape*.45,0,1); zone=np.where(dia>.5,1.,zone) # 0 paint, .45 edge coating, 1 radome
-    # radome gets no tape
-    P=np.stack([np.clip(shade,0,1),zone,np.clip(rough,.05,1)],-1); dn=lambda A:np.asarray(Image.fromarray((np.clip(A,0,1)*255+.5).astype(np.uint8)).resize((S,S),Image.LANCZOS))
-    P=dn(P); M=dn(np.stack([N[...,0]*.5+.5,N[...,1]*.5+.5,np.clip(.75-.5*line-.3*soft,0,1)],-1)); return P,M
 def j_span(sk): return (sk.j.meta['span']/2+.1)*sk.k
 def fininfo(k):
     d={'f22':[dict(le=[(0,13.0),(2.98,14.42)],te=[(0,17.0),(2.98,15.65)],h=2.98)],'f35':[dict(le=[(0,11.5),(2.40,13.45)],te=[(0,13.95),(2.40,14.90)],h=2.4)],'j20':[dict(le=[(0,17.05),(2.52,19.25)],te=[(0,19.75),(2.30,20.55),(2.52,20.35)],h=2.52)],'j35':[dict(le=[(0,11.75),(2.42,14.3)],te=[(0,14.62),(2.22,15.62),(2.42,15.45)],h=2.42)],'j16':[dict(le=[(0,14.55),(3.38,17.42)],te=[(0,17.98),(3.16,18.24),(3.38,17.95)],h=3.38)]}[k]
     for f in d: f['o']=0
     return d
 FR={'f22':(1.47,.40,28,13.0),'f35':(1.42,.36,20,11.5),'j20':(1.97,.24,27,17.05),'j35':(1.66,.40,25,11.75),'j16':(1.96,.72,0,14.55)}
-def bake(k,tex=True):
-    KEY[0]=k; j=ALL[k](); sk=Skin(j); fx,fy,fa,fz=FR[k]; ca,sa=math.cos(math.radians(fa)),math.sin(math.radians(fa)); room=S-sk.fy-6; h=fininfo(k)[0]['h']; bot=.92 if k=='j16' else .15; assert (h+bot+.1)*sk.k<room+2,(k,(h+bot+.1)*sk.k,room)
+# shut: before the skin is cut open for the cockpit. the markings and strip lights are laid on that shape
+def bake(k,shut=False):
+    KEY[0]=k; j=ALL[k](); sk=Skin(j); shut or j.open_(); fx,fy,fa,fz=FR[k]; ca,sa=math.cos(math.radians(fa)),math.sin(math.radians(fa)); room=S-sk.fy-6; h=fininfo(k)[0]['h']; bot=.92 if k=='j16' else .15; assert (h+bot+.1)*sk.k<room+2,(k,(h+bot+.1)*sk.k,room)
     sk.R['V']=(4,sk.fy+2,fz-.7,-bot); sk.R['W']=(4+S//2,sk.fy+2,fz-.7,-bot)
     G={}; col=[]; o={}
     def add(part,X,N,UV,C,M,F,glass): g=G.setdefault((part,glass),dict(X=[],N=[],U=[],C=[],M=[],F=[],n=0)); g['X'].append(X);g['N'].append(N);g['U'].append(UV);g['C'].append(C);g['M'].append(M);g['F'].append(F+g['n']);g['n']+=len(X)
@@ -223,11 +204,11 @@ def bake(k,tex=True):
         key=np.concatenate([np.round(LX,3),np.round(LN,1),np.round(LU,3),LC[:,3:]],1); _,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); inv=inv.reshape(-1); lods.append(pack(LX[ix],np.concatenate([LN[ix],LA[ix]],1),LU[ix],LC[ix],LM[ix],inv)); print('  thinner',len(T),'tris',len(ix),'verts'); ev.to_mesh_clear(); bpy.data.objects.remove(ob)
     m=j.meta; q=lambda P:[[round(float(a-b),3) for a,b in zip(v,cg)] for v in P]
     meta=dict(name=j.name,L=j.L,span=m['span'],eye=q([m['eye']])[0],noz=[dict(x=round(v['x'],3),y=round(v['y']-cg[1],3),z=round(v['z']-cg[2],3),r=v['r'],r0=v['r0'],z0=round(v['z0']-cg[2],3),flat=v.get('flat',0)) for v in m['noz']],tips=q(m['tips']),lex=q(m['lex']),can=q(m.get('can',[])),gun=q([m['gun']])[0],bay=q([m['bay']])[0],rails=q(m['rails']),lamps=q(m['lamps']),sc=sc,cg=[float(x) for x in cg])
-    hull=[]; 
-    json.dump(dict(meta=meta,parts=parts,mesh=pack(X,N,U,C,M,I),lods=lods),open(f'{OUT}/{k}.json','w')); print('  json',os.path.getsize(f'{OUT}/{k}.json')//1024,'KB')
-    if tex:
-        p=paint(k,j,sk,fininfo(k)); P,Mx=finish(k,p,sk); 
-        for s in (2048,1024): Image.fromarray(P).resize((s,s),Image.LANCZOS).save(f'{OUT}/{k}.p{s//1024}.jpg',quality=84,subsampling=0,optimize=True); Image.fromarray(Mx).resize((s,s),Image.LANCZOS).save(f'{OUT}/{k}.n{s//1024}.jpg',quality=84,subsampling=0,optimize=True)
-        print('  paint',[os.path.getsize(f'{OUT}/{k}.{a}.jpg')//1024 for a in('p2','n2','p1','n1')])
+    # points that are alike in every way are one point
+    r=np.abs(X).max()*1.0001; W=np.concatenate([(X/r*32767).round(),(N*127).round(),(np.clip(U,0,1)*65535).round(),C.round(),M.round()],1).astype(np.int64); _,ix,inv=np.unique(W,axis=0,return_index=True,return_inverse=True); o=np.argsort(ix); rk=np.empty(len(o),int); rk[o]=np.arange(len(o)); I=rk[inv.reshape(-1)][I]; X,N,U,C,M=[v[ix[o]] for v in(X,N,U,C,M)]; print('  alike',len(W),'->',len(X))
+    out=dict(meta=meta,parts=parts,mesh=pack(X,N,U,C,M,I),lods=lods)
+    if not shut: out['marks']=json.load(open(f'{OUT}/{k}.json'))['marks']
+    json.dump(out,open(f'{OUT}/{k}.json','w')); print('  json',os.path.getsize(f'{OUT}/{k}.json')//1024,'KB')
 if __name__=='__main__':
-    for k in sys.argv[1:] or ALL: bake(k)
+    shut='shut' in sys.argv
+    for k in [a for a in sys.argv[1:] if a!='shut'] or ALL: bake(k,shut)

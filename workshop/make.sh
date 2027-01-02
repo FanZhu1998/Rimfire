@@ -21,8 +21,8 @@ far() { ( set -e; cd far; mkdir -p out; for p in sky dome puff fire; do $C $p.cp
 # rock, sand, meadow and snow: the drawn layers first, then the scans
 ground() { ( set -e; cd ground; mkdir -p drawn; ./get.sh; $P drawn.py; $P scan.py; cp scan/1024/* ../../tex/hi/; cp scan/512/* ../../tex/lo/ ); }
 
-# shape and paint, then the markings, then the strip lights
-jets() { ( set -e; cd jets; $P bake.py; $P marks.py; $P strips.py ); }
+# shape, then the markings and strip lights on it. after that the cockpits are cut open, and the paint comes last
+jets() { ( set -e; cd jets; $P bake.py shut; $P marks.py; $P strips.py; $P bake.py; $P skin.py ); }
 
 # the pilot's place in each jet: painted, built, then shaded by its own parts
 cockpits() { ( cd cockpits; $P build.py f22 f35 j20 j35 j16 ); }

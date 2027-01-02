@@ -12,7 +12,7 @@ The scripts that made the game's land, jets, cockpits, skies, effects and sound.
 | `clouds` | The volumetric clouds, in `cloud/` | Warm, damp air rises in a small weather model and turns to cloud. The best ones are cut out, sunlight is followed as it bounces around inside them, and they are hung in each sky. Growing them takes an hour or two |
 | `far` | The far clouds, cloud puffs and fireballs, in `sky/` and `fx/` | Clouds are lit by a computed sky; fireballs come from a small fluid simulation |
 | `ground` | The rock, sand, meadow and snow, in `tex/` | Public domain scans, reworked for the ground shader, plus a few layers drawn by code |
-| `jets` | The five jets and their paint, in `jets/` | Built from cross-sections, painted at true scale, and baked in Blender |
+| `jets` | The five jets and their paint, in `jets/` | Built from cross-sections, with a pilot in each cockpit, baked in Blender, and painted panel by panel at true scale |
 | `cockpits` | The five cockpits, in `pit/` | Painted in millimetres with height, wear and metal, wrapped around solids, and shaded by tracing what blocks the light |
 | `effects` | Engine flames, missiles and explosions, in `efk/` | Effekseer projects written by a script and exported |
 | `effekseer` | The effect engine, `lib/effekseer.js` and `.wasm` | Effekseer from GitHub with small changes, compiled for the browser |

@@ -1,17 +1,27 @@
 // What the pilot reads: lines of light over the world. Nothing here blocks the view for long, and labels only sit on the one jet that is in the sights
 import * as T from '../lib/three.module.min.js';
-import { $, clamp, damp, sat, TAU } from './util.js';
+import { $, clamp, damp, sat, store, TAU } from './util.js';
 import { AIR } from './air.js';
 import { JETS } from './jets.js';
+import { CALL } from './moves.js';
 const v = new T.Vector3(), w = new T.Vector3(), q = new T.Quaternion();
 const el = (h, p) => { const t = document.createElement('template'); t.innerHTML = h.trim(); const e = t.content.firstChild; p.append(e); return e; };
 const set = (e, k, val) => { if (e['_' + k] !== val) { e['_' + k] = val; if (k === 'text') e.textContent = val; else if (k === 'show') e.style.display = val ? '' : 'none'; else if (k === 'tf') e.style.transform = val; else e.style[k] = val; } };
+const SHORT = { cobra: 'Cobra', leaf: 'Falling leaf', jturn: 'J-turn', immel: 'Immelmann', split: 'Split-S', barrel: 'Barrel roll' };
 const cls = (e, c, on) => { const k = '$' + c; if (e[k] !== on) { e[k] = on; e.classList.toggle(c, on); } };
 export class Hud {
   constructor() {
     this.root = $('hud'); const m = $('marks'); this.box = Array.from({ length: 10 }, () => { const e = el('<div class="mv box"><svg viewBox="0 0 44 44"><path d="M4 13V4h9M31 4h9v9M40 31v9h-9M13 40H4v-9"/><circle class="ring" cx="22" cy="22" r="19"/></svg><span class="t"></span><span class="hp"><i></i></span></div>', m); return { e, t: e.querySelector('.t'), r: e.querySelector('.ring'), h: e.querySelector('.hp i') }; });
     this.arr = Array.from({ length: 6 }, () => { const e = el('<div class="mv arrow"><svg viewBox="0 0 22 22"><path d="M20 11 5 3l3.500 8L5 19z"/></svg><span></span></div>', m); return { e, s: e.querySelector('svg'), t: e.querySelector('span') }; });
-    this.thr = Array.from({ length: 4 }, () => el('<div class="mv" id="threat"><svg viewBox="0 0 28 28"><path d="M14 1 24 23 14 17 4 23z"/></svg></div>', $('threats'))); this.nose = $('nose'); this.pip = $('pip'); this.spd = $('spd').querySelector('span'); this.spl = $('spd').querySelector('small'); this.alt = $('alt').querySelector('span'); this.gee = $('gee'); this.mode = $('mode'); this.rad = $('rad'); this.rc = this.rad.getContext('2d'); this.left = $('left'); this.boss = $('boss'); this.bn = this.boss.querySelector('b'); this.bh = this.boss.querySelector('i'); this.say_ = $('say'); this.warn_ = $('warn'); this.big_ = $('big'); this.hull = $('hull'); this.chg = $('chg'); this.hb = this.hull.querySelector('b'); this.hi = this.hull.querySelector('i'); this.cb = this.chg.querySelector('b'); this.ci = this.chg.querySelector('i'); const f = id => $(id).querySelector('.fill'); this.fM = f('bMsl'); this.fS = f('bSpc'); this.fE = f('bEvd'); this.rt = 0; this.st = 0; this.on = false;
+    this.thr = Array.from({ length: 4 }, () => el('<div class="mv" id="threat"><svg viewBox="0 0 28 28"><path d="M14 1 24 23 14 17 4 23z"/></svg></div>', $('threats'))); this.nose = $('nose'); this.pip = $('pip'); this.spd = $('spd').querySelector('span'); this.spl = $('spd').querySelector('small'); this.alt = $('alt').querySelector('span'); this.gee = $('gee'); this.mode = $('mode'); this.rad = $('rad'); this.rc = this.rad.getContext('2d'); this.left = $('left'); this.boss = $('boss'); this.bn = this.boss.querySelector('b'); this.bh = this.boss.querySelector('i'); this.say_ = $('say'); this.warn_ = $('warn'); this.big_ = $('big'); this.hull = $('hull'); this.chg = $('chg'); this.hb = this.hull.querySelector('b'); this.hi = this.hull.querySelector('i'); this.cb = this.chg.querySelector('b'); this.ci = this.chg.querySelector('i'); const f = id => $(id).querySelector('.fill'); this.fM = f('bMsl'); this.fS = f('bSpc'); this.fE = f('bEvd'); this.rt = 0; this.st = 0; this.on = false; this.tr_ = el('<p id="trick"></p>', this.root); this.wy = el('<div id="ways"></div>', this.root); this.held = 0;
+  }
+  // the name of the trick you are in
+  trick(n) { this.tr_.textContent = n; this.tr_.classList.remove('on'); void this.tr_.offsetWidth; this.tr_.classList.add('on'); }
+  // while Brake or Boost is held: what two flicks of the stick would call up, written round the stick. what you have flown twice is not written any more
+  ways(dt, g, I) {
+    const set_ = I.brake ? 'brake' : I.boost ? 'boost' : '', go = set_ && g.me && g.me.live && !g.me.move && !g.over && store.get('tips', true); if (set_ !== this.wset) { this.held = 0; this.wset = set_; } this.held += dt; const on = !!go && this.held > .22; if (on === this.won && (!on || this.wdone === set_)) return; this.won = on; this.wdone = set_; if (!on) { this.wy.classList.remove('on'); return; }
+    const n = store.get('tricks', {}), seen = store.get('seen', {}), key = !I.touch && I.kind !== 'pad', C = CALL[set_], list = [['up', C.up], ['side', C.left], ['down', C.down]].filter(([, k]) => (n[k] || 0) < 2); if (!list.length || (seen[set_] || 0) > 25) { this.won = false; this.wdone = ''; this.held = -1e9; return; } seen[set_] = (seen[set_] || 0) + 1; store.set('seen', seen);
+    const ar = d => `<svg viewBox="0 0 16 16" class="${d}"><path d="M3 8l5-5 5 5M3 13l5-5 5 5"/></svg>`, keys = { up: 'W W', down: 'S S', side: 'A A or D D' }; this.wy.innerHTML = list.map(([d, k]) => { const at = d === 'side' ? d : (d === 'up') !== !!I.flip ? 'up' : 'down'; return `<span class="${at}">${key ? `<b>${keys[at]}</b>` : at === 'side' ? ar('left') + ar('right') : ar(at)}${SHORT[k]}</span>`; }).join(''); const home = I.touch ? $('stick') : this.root; if (this.wy.parentNode !== home) home.append(this.wy); this.wy.classList.add('on');
   }
   show(on) { this.on = on; this.root.classList.toggle('off', !on); }
   say(who, text, secs = 3) { this.say_.innerHTML = ''; if (who) { const b = document.createElement('b'); b.textContent = who; this.say_.append(b); } this.say_.append(text); this.say_.classList.add('on'); this.st = secs; }

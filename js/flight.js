@@ -2,7 +2,7 @@
 // Between the stick and the wings sits a flight computer, as in the real ones: the pilot asks for a turn, it finds the bank, the angle and the spin.
 import * as T from '../lib/three.module.min.js';
 import { clamp, damp, sat, smooth, mix } from './util.js';
-export const G = 9.81; const V = () => new T.Vector3(), UP = new T.Vector3(0, 1, 0), t1 = V(), t2 = V(), t3 = V(), t4 = V(), t5 = V(), VC = 212, AM = .40, KI = 36;
+export const G = 9.81; const V = () => new T.Vector3(), UP = new T.Vector3(0, 1, 0), t1 = V(), t2 = V(), t3 = V(), t4 = V(), t5 = V(), m4 = new T.Matrix4(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion(), VC = 212, AM = .40, KI = 36;
 export class Flyer {
   constructor(phys, land, id, spec, sets, p, q, v) {
     this.ph = phys; this.land = land; this.id = id; this.spec = spec; this.b = phys.jet(id, sets, spec.mass, p, q, v); this.f = V(); this.r = V(); this.u = V(); this.vh = V(); this.ld = V(); this.sp = 250; this.al = 0; this.be = 0; this.g = 1; this.lift = G; this.agl = 1e3; this.vis = 1;
@@ -26,6 +26,14 @@ export class Flyer {
     const drag = this.cd * s * s * (1 + 3.4 * this.brake) + KI * (1 + 1.1 * tight) * lift * lift / (s * s), vt = (o.speed || 250) * (o.boost ? 3 : o.brake ? .6 : 1), lim = o.boost ? this.wet * (o.power || 1) : s < 165 ? this.wet * .9 : this.dry * (o.power || 1), th = clamp(drag + (vt - s) * .8 + G * this.vh.y, 0, lim); this.heat = damp(this.heat, sat(th / this.dry), 4, dt); const side = -s * 2.1 * this.be;
     const F = t5.copy(this.f).multiplyScalar(th).addScaledVector(this.vh, -drag).addScaledVector(this.ld, lift).addScaledVector(t3.copy(this.r).addScaledVector(this.vh, -this.r.dot(this.vh)), side).multiplyScalar(b.mass); this.ph.push(b, F.x, F.y, F.z); this.g = damp(this.g, lift / G, 8, dt);
     const c = this.c; c.pitch = damp(c.pitch, clamp((qd - wx) * .9 + ad * 1.3, -1, 1), 12, dt); c.roll = damp(c.roll, clamp((pd - wz) * .55 + wz * .10, -1, 1), 14, dt); c.yaw = damp(c.yaw, clamp(rd * 1.4 + pd * .06, -1, 1), 10, dt); c.brake = this.brake; c.heat = this.heat; c.burn = this.boost; c.flap = damp(c.flap, smooth(175, 120, s), 3, dt);
+  }
+  // a figure of the air shows: keep the nose along f and the back towards u, and bend the path by A, m/s², whatever the wings would have to say about it
+  figure(f, u, A, dt, o) {
+    const b = this.b, turn = (q, out) => { const s = q.w < 0 ? -1 : 1, w = clamp(q.w * s, -1, 1), l = Math.sqrt(Math.max(0, 1 - w * w)), k = l > 1e-5 ? 2 * Math.acos(w) / l * s : 2 * s; return out.set(q.x * k, q.y * k, q.z * k); }; t1.crossVectors(f, u).normalize(); t2.crossVectors(t1, f); m4.makeBasis(t1, t2, t3.copy(f).negate()); q1.setFromRotationMatrix(m4);
+    // the turn still missing, and the turn the figure itself makes
+    turn(q2.copy(q1).multiply(q3.copy(b.q).invert()), t4).multiplyScalar(Math.min(9.5, .5 / dt)); if (this.qh) { turn(q2.copy(q1).multiply(q3.copy(this.qh).invert()), t5).divideScalar(dt); if (t5.length() < 12) t4.add(t5); } else this.qh = new T.Quaternion(); this.qh.copy(q1); const l = t4.length(); if (l > 8.5) t4.multiplyScalar(8.5 / l); this.ph.spin(b, t4.x, t4.y, t4.z); this.ph.push(b, A.x * b.mass, (A.y + G) * b.mass, A.z * b.mass);
+    this.boost = damp(this.boost, o.boost ? 1 : 0, o.boost ? 7 : 4, dt); this.brake = damp(this.brake, o.brake ? 1 : 0, 6, dt); this.heat = damp(this.heat, o.boost ? 1 : .75, 4, dt); this.g = damp(this.g, (A.dot(this.u) + G * this.u.y) / G, 9, dt); this.tight = damp(this.tight, 0, 5, dt);
+    const c = this.c; c.pitch = damp(c.pitch, clamp(t4.dot(this.r) * .42, -1, 1), 12, dt); c.roll = damp(c.roll, clamp(t4.dot(this.f) * .26, -1, 1), 14, dt); c.yaw = damp(c.yaw, clamp(-t4.dot(this.u) * .5, -1, 1), 10, dt); c.brake = this.brake; c.heat = this.heat; c.burn = this.boost; c.flap = damp(c.flap, smooth(175, 120, this.sp), 3, dt);
   }
   // bend the path until the nose points along d. lead: how fast d itself is turning
   toward(d, out, k = 2.6, nose = 0) { const h = t1.copy(this.vh).lerp(this.f, nose).normalize(), c = h.dot(d); t2.copy(d).addScaledVector(h, -c); const l = t2.length(), a = Math.atan2(l, c); if (l < 1e-4) { if (c > 0) return out.set(0, 0, 0); t2.copy(this.ld); } else t2.divideScalar(l); return out.copy(t2).multiplyScalar(Math.min(a * k * this.sp, this.pull() * 1.05)); }
